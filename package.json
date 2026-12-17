@@ -1,0 +1,17 @@
+{
+  "name": "lexicon-latinum",
+  "version": "1.0.0",
+  "description": "Offline-ready Classical Latin dictionary, morphological analyzer, and paradigm explorer.",
+  "license": "MIT",
+  "scripts": {
+    "start": "npx --yes serve ."
+  },
+  "keywords": [
+    "latin",
+    "dictionary",
+    "morphology",
+    "classics",
+    "offline-first",
+    "web-app"
+  ]
+}
