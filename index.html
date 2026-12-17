@@ -464,9 +464,9 @@
       "use strict";
 
       const DB_NAME = "LexiconLatinumWordsArchiveDB";
-      const DB_VERSION = 29;
+      const DB_VERSION = 31;
       const STORE_META = "meta";
-      const DB_CACHE_KEY = "lexicon_bundle_v29";
+      const DB_CACHE_KEY = "lexicon_bundle_v31";
 
       const EXPECTED_WORDS_ARCHIVE_FILES = [
         "dictpage.htm",
@@ -522,13 +522,14 @@
         if (!recs || recs.length === 0) return "";
         const blocks = recs.map((r) => {
           const fields = [];
+          const moreFields = [];
           if (r.f) fields.push(`<div><span class="text-xs font-bold uppercase tracking-wider text-yellow-200">Français (1878):</span> <span class="text-sm text-slate-100">${formatWagnerRichText(r.f)}</span></div>`);
           if (r.s) fields.push(`<div><span class="text-xs font-bold uppercase tracking-wider text-sky-200">Synonyms (syn.):</span> <span class="text-sm font-serif text-slate-100">${linkifyWagnerList(r.s)}</span></div>`);
           if (r.a) fields.push(`<div><span class="text-xs font-bold uppercase tracking-wider text-fuchsia-200">Antonyms ()():</span> <span class="text-sm font-serif text-slate-100">${linkifyWagnerList(r.a)}</span></div>`);
-          if (r.e) fields.push(`<div><span class="text-xs font-bold uppercase tracking-wider text-cyan-200">Epithets (epith.):</span> <span class="text-sm font-serif text-slate-100">${formatWagnerRichText(r.e)}</span></div>`);
-          if (r.v) fields.push(`<div><span class="text-xs font-bold uppercase tracking-wider text-orange-200">Adverbs (adv.):</span> <span class="text-sm font-serif text-slate-100">${formatWagnerRichText(r.v)}</span></div>`);
-          if (r.p) fields.push(`<div><span class="text-xs font-bold uppercase tracking-wider text-sky-200">Phrases / Idioms:</span> <div class="mt-0.5 text-sm leading-relaxed text-slate-100">${formatWagnerRichText(r.p)}</div></div>`);
-          if (r.u) fields.push(`<div><span class="text-xs font-bold uppercase tracking-wider text-teal-200">Classical Usage (usus):</span> <div class="mt-0.5 text-sm leading-relaxed text-slate-100">${formatWagnerRichText(r.u)}</div></div>`);
+          if (r.e) moreFields.push(`<div><span class="text-xs font-bold uppercase tracking-wider text-cyan-200">Epithets (epith.):</span> <span class="text-sm font-serif text-slate-100">${formatWagnerRichText(r.e)}</span></div>`);
+          if (r.v) moreFields.push(`<div><span class="text-xs font-bold uppercase tracking-wider text-orange-200">Adverbs (adv.):</span> <span class="text-sm font-serif text-slate-100">${formatWagnerRichText(r.v)}</span></div>`);
+          if (r.p) moreFields.push(`<div><span class="text-xs font-bold uppercase tracking-wider text-sky-200">Phrases / Idioms:</span> <div class="mt-0.5 text-sm leading-relaxed text-slate-100">${formatWagnerRichText(r.p)}</div></div>`);
+          if (r.u) moreFields.push(`<div><span class="text-xs font-bold uppercase tracking-wider text-teal-200">Classical Usage (usus):</span> <div class="mt-0.5 text-sm leading-relaxed text-slate-100">${formatWagnerRichText(r.u)}</div></div>`);
           const diffMatches = [];
           if (r.u) {
             const dm = r.u.match(/\bDiffer\.[\s\S]*$/i);
@@ -552,6 +553,17 @@
                 ${tagPills.join(" ")}
               </div>
               ${fields.join("")}
+              ${moreFields.length ? `
+                <details class="group pt-1">
+                  <summary class="list-none inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-sky-400/50 text-sky-200 text-xs font-bold cursor-pointer select-none transition">
+                    <span class="group-open:hidden">Read more (Epithets, Adverbs, Phrases &amp; Usage) &#9662;</span>
+                    <span class="hidden group-open:inline">Show less &#9652;</span>
+                  </summary>
+                  <div class="mt-3 space-y-2.5 pl-3 border-l-2 border-sky-400/40">
+                    ${moreFields.join("")}
+                  </div>
+                </details>
+              ` : ""}
             </div>
           `;
         }).join("");
@@ -6792,7 +6804,7 @@ dē   PREP   ABL   down from; concerning; about (+ abl.)
                   </button>
                 ` : ""}
               </div>
-              ${renderWagnerCard(entry)}${literatureSectionHtml}
+              ${literatureSectionHtml}
             </div>
           `;
         } else if (entry.pos === "verb") {
@@ -6824,7 +6836,7 @@ dē   PREP   ABL   down from; concerning; about (+ abl.)
           } else if (CURRENT_DETAIL_TAB === "imperative") {
             activeBodyHtml = generateImperativeAndSupinaTab(entry);
           } else {
-            activeBodyHtml = literatureSectionHtml;
+            activeBodyHtml = `${literatureSectionHtml}${renderWagnerCard(entry)}`;
           }
         } else if (entry.pos === "noun" || entry.pos === "adj" || entry.pos === "pron") {
           const nTabs = entry.pos === "adj"
@@ -6854,11 +6866,11 @@ dē   PREP   ABL   down from; concerning; about (+ abl.)
           } else if (CURRENT_DETAIL_TAB === "declension") {
             activeBodyHtml = entry.pos === "pron" ? generatePronounDeclensionTable(entry) : generateNounDeclensionTable(entry);
           } else {
-            activeBodyHtml = literatureSectionHtml;
+            activeBodyHtml = `${literatureSectionHtml}${renderWagnerCard(entry)}`;
           }
         } else {
           CURRENT_DETAIL_TAB = "overview";
-          activeBodyHtml = literatureSectionHtml;
+          activeBodyHtml = `${literatureSectionHtml}${renderWagnerCard(entry)}`;
         }
 
         pane.innerHTML = `
